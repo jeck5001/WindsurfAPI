@@ -50,3 +50,4 @@ package-lock.json
 *.pem
 .docker-data/
 PR-FLOW.md
+.worktrees/
