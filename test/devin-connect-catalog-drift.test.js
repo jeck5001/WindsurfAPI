@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { beforeEach } from 'node:test';
 import { resolveConnectSelector, FREE_TIER_SELECTOR, __testing } from '../src/devin-connect-models.js';
 
-// Offline catalog drift guard. The committed snapshot (test/fixtures/
+// Offline catalog drift guard. The committed runtime snapshot (src/data/
 // devin-catalog-snapshot.json) is the last known live GetCliModelConfigs
 // catalog. These tests fail when the hand-maintained SELECTOR_MAP drifts away
 // from what upstream actually serves, prompting a map + snapshot refresh.
@@ -14,7 +14,7 @@ import { resolveConnectSelector, FREE_TIER_SELECTOR, __testing } from '../src/de
 // keeping `npm test` fully offline. See memory devin-catalog-userstatus-wire-2026-06-30.
 
 const snapshot = JSON.parse(
-  readFileSync(new URL('./fixtures/devin-catalog-snapshot.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../src/data/devin-catalog-snapshot.json', import.meta.url), 'utf8'),
 );
 const catalog = snapshot.models;
 const catalogSelectors = new Set(catalog.map((m) => m.selector));
@@ -77,7 +77,7 @@ describe('catalog drift: hand-curated map targets exist in the catalog', () => {
         catalogSelectors.has(target),
         `SELECTOR_MAP["${name}"] = "${target}" is not in the catalog snapshot — `
         + 'either upstream renamed it (update the map) or the snapshot is stale '
-        + '(refresh test/fixtures/devin-catalog-snapshot.json).',
+        + '(refresh src/data/devin-catalog-snapshot.json).',
       );
     });
   }

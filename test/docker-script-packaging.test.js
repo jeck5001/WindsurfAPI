@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
 const dockerfile = readFileSync('Dockerfile', 'utf8');
 const dockerignore = readFileSync('.dockerignore', 'utf8');
+const devinConnectModels = readFileSync('src/devin-connect-models.js', 'utf8');
 
 describe('Docker image script packaging', () => {
   it('copies npm smoke/probe scripts that are expected to run inside the container', () => {
@@ -15,5 +16,14 @@ describe('Docker image script packaging', () => {
       assert.match(dockerfile, new RegExp(`COPY\\s+${script.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
       assert.match(dockerignore, new RegExp(`!${script.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
     }
+  });
+
+  it('keeps runtime model catalog data under src so Docker images can start without test fixtures', () => {
+    assert.doesNotMatch(
+      devinConnectModels,
+      /new URL\(['"]\.\.\/test\//,
+      'runtime src modules must not read files from test/ because Docker images do not copy test fixtures',
+    );
+    assert.match(dockerfile, /COPY\s+src\s+\.\/src/);
   });
 });
